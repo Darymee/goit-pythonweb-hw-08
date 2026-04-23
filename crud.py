@@ -73,6 +73,13 @@ def delete_contact(db: Session, contact_id: int):
     return db_contact
 
 
+def safe_birthday_for_year(birthday: date, year: int) -> date:
+    try:
+        return birthday.replace(year=year)
+    except ValueError:
+        return date(year, 2, 28)
+
+
 def get_upcoming_birthdays(db: Session):
     contacts = db.query(Contact).all()
     today = date.today()
@@ -80,11 +87,13 @@ def get_upcoming_birthdays(db: Session):
     result = []
 
     for contact in contacts:
-        birthday_this_year = contact.birthday.replace(year=today.year)
+        birthday_this_year = safe_birthday_for_year(contact.birthday, today.year)
 
         # якщо день народження вже минув — беремо наступний рік
         if birthday_this_year < today:
-            birthday_this_year = contact.birthday.replace(year=today.year + 1)
+            birthday_this_year = safe_birthday_for_year(
+                contact.birthday, today.year + 1
+            )
 
         if today <= birthday_this_year <= next_week:
             result.append(contact)

@@ -14,7 +14,11 @@ from crud import (
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Contacts API")
+app = FastAPI(
+    title="Contacts API",
+    description="REST API for storing and managing contacts",
+    version="1.0.0",
+)
 
 
 @app.get("/")
